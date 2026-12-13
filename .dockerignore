@@ -1,0 +1,8 @@
+.venv
+.git
+_fastapi_src
+data/cache
+**/__pycache__
+*.egg-info
+.env
+tests

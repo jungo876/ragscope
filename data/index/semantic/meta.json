@@ -1,0 +1,5 @@
+{
+  "strategy": "semantic",
+  "n_chunks": 1077,
+  "embedding_model": "BAAI/bge-small-en-v1.5"
+}

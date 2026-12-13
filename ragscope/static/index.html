@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ragscope: FastAPI docs assistant with built-in evaluation</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◎</span>
+    <div>
+      <h1>ragscope</h1>
+      <p class="tag">Ask the FastAPI docs. Every answer is cited, and every part of the pipeline is measured.</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="ask" aria-selected="true">Ask</button>
+    <button role="tab" class="tab" data-tab="eval" aria-selected="false">Evaluation</button>
+    <a class="tab" href="/docs" target="_blank" rel="noopener">API</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ------------------------------------------------------------- ask -->
+  <section id="tab-ask" class="panel" role="tabpanel">
+    <form id="ask-form" class="ask">
+      <input id="q" type="text" maxlength="500" autocomplete="off" required
+             placeholder="e.g. How do I run code on startup and shutdown?">
+      <select id="retriever" aria-label="Retriever">
+        <option value="hybrid_rerank">Hybrid + rerank</option>
+        <option value="hybrid">Hybrid (BM25 + dense)</option>
+        <option value="dense">Dense only</option>
+        <option value="bm25">BM25 only</option>
+      </select>
+      <button type="submit" id="ask-btn">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+    <div id="banner" class="banner" hidden></div>
+
+    <div id="result" hidden>
+      <article class="answer card">
+        <div class="answer-head">
+          <h2>Answer</h2>
+          <div class="badges" id="badges"></div>
+        </div>
+        <div id="answer-body" class="md"></div>
+      </article>
+      <h3 class="sources-title">Retrieved sources</h3>
+      <ol id="sources" class="sources"></ol>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ eval -->
+  <section id="tab-eval" class="panel" role="tabpanel" hidden>
+    <div class="eval-intro">
+      <h2>How well does it work?</h2>
+      <p>Measured on a hand-written golden set of FastAPI questions with verbatim evidence spans.
+         Retrieval is scored without an LLM: a chunk counts as relevant only if it contains the gold evidence.
+         Answers are scored by an LLM judge for correctness and for faithfulness to the retrieved text.</p>
+    </div>
+
+    <div id="e2e-cards" class="cards"></div>
+
+    <div class="card">
+      <div class="chart-head">
+        <div>
+          <h3 id="chart-title">Recall@5 by chunking strategy and retriever</h3>
+          <p class="sub" id="chart-sub"></p>
+        </div>
+        <div class="seg" role="group" aria-label="Metric">
+          <button class="seg-btn active" data-metric="recall@5">Recall@5</button>
+          <button class="seg-btn" data-metric="mrr">MRR</button>
+          <button class="seg-btn" data-metric="hit@1">Hit@1</button>
+        </div>
+      </div>
+      <div id="chart" class="chart" role="img"></div>
+      <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    </div>
+
+    <div class="card">
+      <h3>All configurations</h3>
+      <div class="table-wrap"><table id="matrix"></table></div>
+      <p class="sub">Context tokens = how much text the top 5 results send to the LLM. Bigger chunks can raise recall
+        just by sending more text, so read recall together with this column.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Corpus: <a href="https://fastapi.tiangolo.com" target="_blank" rel="noopener">FastAPI documentation</a> (MIT license).
+  <span id="footer-config"></span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

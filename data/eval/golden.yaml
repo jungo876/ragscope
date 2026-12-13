@@ -1,0 +1,528 @@
+# Golden evaluation set for the FastAPI docs corpus.
+#
+# Each answerable question has:
+#   evidence: verbatim spans from the docs that contain the answer. A retrieved chunk
+#             counts as relevant if it contains (most of) an evidence span. This makes
+#             retrieval scoring independent of how the corpus was chunked.
+#   docs:     the page(s) the evidence comes from
+#   answer:   a short reference answer, used by the LLM judge for correctness
+# Questions are phrased the way a user would ask them, not copied from the docs,
+# so lexical (BM25) matching alone shouldn't be enough.
+# Unanswerable questions (type: unanswerable) are out of scope for the docs; the
+# system should say it doesn't know instead of guessing.
+
+- id: q001
+  type: factual
+  question: Can I just allow every origin with a star when cookies are enabled for CORS?
+  answer: No. If allow_credentials is True, allow_origins, allow_methods and allow_headers cannot be ['*']; they must be listed explicitly.
+  docs: [tutorial/cors.md]
+  evidence:
+    - None of `allow_origins`, `allow_methods` and `allow_headers` can be set to `['*']` if `allow_credentials` is set to `True`.
+
+- id: q002
+  type: factual
+  question: What is the default value of allow_credentials in CORSMiddleware?
+  answer: False.
+  docs: [tutorial/cors.md]
+  evidence:
+    - '`allow_credentials` - Indicate that cookies should be supported for cross-origin requests. Defaults to `False`.'
+
+- id: q003
+  type: conceptual
+  question: When should I use something like Celery instead of FastAPI's built-in background tasks?
+  answer: For heavy background computation that doesn't need to run in the same process (no shared memory or variables), a bigger tool like Celery is a better fit.
+  docs: [tutorial/background-tasks.md]
+  evidence:
+    - If you need to perform heavy background computation and you don't necessarily need it to be run by the same process
+    - you might benefit from using other bigger tools like Celery.
+
+- id: q004
+  type: factual
+  question: Where does the BackgroundTasks class actually come from?
+  answer: It comes directly from starlette.background.
+  docs: [tutorial/background-tasks.md]
+  evidence:
+    - The class `BackgroundTasks` comes directly from `starlette.background`.
+
+- id: q005
+  type: conceptual
+  question: In a dependency that uses yield, when does the code after the yield run?
+  answer: After the response has been delivered (it's the dependency's "exit code").
+  docs: [tutorial/dependencies/dependencies-with-yield.md]
+  evidence:
+    - The code following the `yield` statement is executed after the response
+
+- id: q006
+  type: howto
+  question: How do I make a path parameter accept only integers that are 1 or larger?
+  answer: Use Path with ge=1 (greater than or equal to 1).
+  docs: [tutorial/path-params-numeric-validations.md]
+  evidence:
+    - Here, with `ge=1`, `item_id` will need to be an integer number "`g`reater than or `e`qual" to `1`.
+
+- id: q007
+  type: conceptual
+  question: Why would I use gt instead of ge for a float parameter?
+  answer: gt lets you require a value strictly greater than a bound, e.g. greater than 0 even if it's less than 1.
+  docs: [tutorial/path-params-numeric-validations.md]
+  evidence:
+    - As with it you can require, for example, that a value must be greater than `0`, even if it is less than `1`.
+
+- id: q008
+  type: howto
+  question: How do I make a query parameter required?
+  answer: Don't give it a default value. Having any default value, including None, makes it optional.
+  docs: [tutorial/query-params-str-validations.md]
+  evidence:
+    - Having a default value of any type, including `None`, makes the parameter optional (not required).
+    - we can make the `q` query parameter required just by not declaring a default value
+
+- id: q009
+  type: factual
+  question: Before which FastAPI version did you have to put Query as the parameter's default value instead of inside Annotated?
+  answer: Before 0.95.0.
+  docs: [tutorial/query-params-str-validations.md]
+  evidence:
+    - Previous versions of FastAPI (before 0.95.0) required you to use `Query` as the default value of your parameter, instead of putting it in `Annotated`
+
+- id: q010
+  type: conceptual
+  question: Does declaring a return type on my endpoint actually remove extra fields from the output?
+  answer: Yes. FastAPI uses the return type to limit and filter the output data to what the type declares.
+  docs: [tutorial/response-model.md]
+  evidence:
+    - It will **limit and filter** the output data to what is defined in the return type.
+
+- id: q011
+  type: howto
+  question: My function returns a dict but I want the response documented and filtered as a Pydantic model. What should I use?
+  answer: Use the response_model parameter of the path operation decorator instead of the return annotation.
+  docs: [tutorial/response-model.md]
+  evidence:
+    - In those cases, you can use the *path operation decorator* parameter `response_model` instead of the return type.
+
+- id: q012
+  type: factual
+  question: What exception does FastAPI raise internally when a request has invalid data?
+  answer: RequestValidationError.
+  docs: [tutorial/handling-errors.md]
+  evidence:
+    - When a request contains invalid data, **FastAPI** internally raises a `RequestValidationError`.
+
+- id: q013
+  type: howto
+  question: How do I register my own handler for a custom exception class?
+  answer: Decorate a function with @app.exception_handler(YourException) and return a response from it.
+  docs: [tutorial/handling-errors.md]
+  evidence:
+    - You could add a custom exception handler with `@app.exception_handler()`
+
+- id: q014
+  type: factual
+  question: What package do I need to install to receive HTML form data?
+  answer: python-multipart.
+  docs: [tutorial/request-forms.md]
+  evidence:
+    - To use forms, first install `python-multipart`.
+
+- id: q015
+  type: conceptual
+  question: For the OAuth2 password flow, should username and password be sent as JSON?
+  answer: No, the spec requires fields named exactly username and password, sent as form fields, not JSON.
+  docs: [tutorial/request-forms.md]
+  evidence:
+    - The spec requires the fields to be exactly named `username` and `password`, and to be sent as form fields, not JSON.
+
+- id: q016
+  type: conceptual
+  question: What's the downside of receiving an uploaded file as bytes?
+  answer: The whole file content is stored in memory, which only works well for small files. UploadFile is better for larger files.
+  docs: [tutorial/request-files.md]
+  evidence:
+    - Keep in mind that this means that the whole contents will be stored in memory. This will work well for small files.
+
+- id: q017
+  type: factual
+  question: I declared a header parameter called user_agent. Which HTTP header will FastAPI read?
+  answer: User-Agent. Header converts underscores in parameter names to hyphens.
+  docs: [tutorial/header-params.md]
+  evidence:
+    - So, by default, `Header` will convert the parameter names characters from underscore (`_`) to hyphen (`-`) to extract and document the headers.
+
+- id: q018
+  type: howto
+  question: How do I stop FastAPI from turning underscores into hyphens in header names?
+  answer: Set convert_underscores=False on Header. Some proxies and servers reject headers with underscores.
+  docs: [tutorial/header-params.md]
+  evidence:
+    - If for some reason you need to disable automatic conversion of underscores to hyphens, set the parameter `convert_underscores` of `Header` to `False`
+    - Before setting `convert_underscores` to `False`, bear in mind that some HTTP proxies and servers disallow the usage of headers with underscores.
+
+- id: q019
+  type: howto
+  question: I have a single Pydantic body parameter but I want clients to send it wrapped under a key like {"item":{...}}. How?
+  answer: Use Body(embed=True) on the parameter.
+  docs: [tutorial/body-multiple-params.md]
+  evidence:
+    - you can use the special `Body` parameter `embed`
+
+- id: q020
+  type: howto
+  question: When doing a partial update, how do I get only the fields the client actually sent?
+  answer: Use the model's .model_dump(exclude_unset=True).
+  docs: [tutorial/body-updates.md]
+  evidence:
+    - If you want to receive partial updates, it's very useful to use the parameter `exclude_unset` in Pydantic's model's `.model_dump()`.
+
+- id: q021
+  type: howto
+  question: How do I serve a folder of CSS and image files from my app?
+  answer: Mount a StaticFiles instance on a path, e.g. app.mount("/static", StaticFiles(directory="static"), name="static").
+  docs: [tutorial/static-files.md]
+  evidence:
+    - You can serve static files automatically from a directory using `StaticFiles`.
+    - '"Mount" a `StaticFiles()` instance in a specific path.'
+
+- id: q022
+  type: factual
+  question: What do I need to install before using TestClient?
+  answer: httpx.
+  docs: [tutorial/testing.md]
+  evidence:
+    - To use `TestClient`, first install `httpx`.
+
+- id: q023
+  type: howto
+  question: In tests, how can I replace a dependency that calls an external service with a fake one?
+  answer: Put the replacement in app.dependency_overrides (a dict mapping the original dependency to the override), and reset it to an empty dict afterwards.
+  docs: [advanced/testing-dependencies.md]
+  evidence:
+    - For these cases, your **FastAPI** application has an attribute `app.dependency_overrides`, it is a simple `dict`.
+    - Then you can reset your overrides (remove them) by setting `app.dependency_overrides` to be an empty `dict`
+
+- id: q024
+  type: howto
+  question: Where should I load a large ML model once at startup and release it on shutdown?
+  answer: In a lifespan async context manager passed to FastAPI(lifespan=...); code before yield runs at startup, code after yield at shutdown.
+  docs: [advanced/events.md]
+  evidence:
+    - You can define this *startup* and *shutdown* logic using the `lifespan` parameter of the `FastAPI` app
+    - And then, right after the `yield`, we unload the model.
+
+- id: q025
+  type: howto
+  question: How do I completely turn off the /docs page and the OpenAPI schema?
+  answer: Set openapi_url=None, which also disables the documentation UIs that use it (or docs_url=None for just Swagger UI).
+  docs: [tutorial/metadata.md]
+  evidence:
+    - If you want to disable the OpenAPI schema completely you can set `openapi_url=None`, that will also disable the documentation user interfaces that use it.
+
+- id: q026
+  type: conceptual
+  question: If I define an endpoint with plain def instead of async def, does it block the event loop?
+  answer: No. Plain def path operations run in an external threadpool that is awaited, so they don't block the server.
+  docs: [async.md]
+  evidence:
+    - When you declare a *path operation function* with normal `def` instead of `async def`, it is run in an external threadpool that is then awaited, instead of being called directly (as it would block the server).
+
+- id: q027
+  type: factual
+  question: I'm not sure whether to use async def or def. What does the guide recommend?
+  answer: If you just don't know, use normal def.
+  docs: [async.md]
+  evidence:
+    - If you just don't know, use normal `def`.
+
+- id: q028
+  type: howto
+  question: How do I run my app with 4 worker processes?
+  answer: Pass --workers 4 to the fastapi or uvicorn command.
+  docs: [deployment/server-workers.md]
+  evidence:
+    - You can start multiple workers with the `--workers` command line option
+    - The only new option here is `--workers` telling Uvicorn to start 4 worker processes.
+
+- id: q029
+  type: conceptual
+  question: Should I use multiple Uvicorn workers inside each container on Kubernetes?
+  answer: Probably not; on Kubernetes you'd usually run a single Uvicorn process per container and let the cluster handle replication.
+  docs: [deployment/server-workers.md]
+  evidence:
+    - In particular, when running on **Kubernetes** you will probably **not** want to use workers and instead run **a single Uvicorn process per container**
+
+- id: q030
+  type: howto
+  question: My redirects point to http://localhost behind an Nginx proxy. Which CLI option makes the server trust the proxy's forwarded headers?
+  answer: --forwarded-allow-ips with the proxy's IPs (or "*" to trust all).
+  docs: [advanced/behind-a-proxy.md]
+  evidence:
+    - You can start FastAPI CLI with the *CLI Option* `--forwarded-allow-ips` and pass the IP addresses that should be trusted to read those forwarded headers.
+
+- id: q031
+  type: howto
+  question: What package gives me a BaseSettings class for reading config from environment variables?
+  answer: pydantic-settings.
+  docs: [advanced/settings.md]
+  evidence:
+    - Add the `pydantic-settings` package to your project
+    - Import `BaseSettings` from Pydantic and create a sub-class, very much like with a Pydantic model.
+
+- id: q032
+  type: factual
+  question: What's the usual name of the file where environment variables are stored for local development?
+  answer: .env (a "dotenv" file).
+  docs: [advanced/settings.md]
+  evidence:
+    - these environment variables are commonly placed in a file `.env`, and the file is called a "dotenv".
+
+- id: q033
+  type: howto
+  question: How do I split my path operations across multiple files?
+  answer: Create an APIRouter in each module (a "mini FastAPI") and include them in the main app with app.include_router().
+  docs: [tutorial/bigger-applications.md]
+  evidence:
+    - You can create the *path operations* for that module using `APIRouter`.
+    - You can think of `APIRouter` as a "mini `FastAPI`" class.
+
+- id: q034
+  type: howto
+  question: How can I add a response header showing how long each request took?
+  answer: Write an HTTP middleware that times call_next(request) with time.perf_counter() and sets a header like X-Process-Time.
+  docs: [tutorial/middleware.md]
+  evidence:
+    - For example, you could add a custom header `X-Process-Time` containing the time in seconds that it took to process the request and generate a response
+    - Here we use `time.perf_counter()` instead of `time.time()` because it can be more precise for these use cases.
+
+- id: q035
+  type: factual
+  question: What is the default minimum response size that GZipMiddleware will compress?
+  answer: 500 bytes.
+  docs: [advanced/middleware.md]
+  evidence:
+    - '`minimum_size` - Do not GZip responses that are smaller than this minimum size in bytes. Defaults to `500`.'
+
+- id: q036
+  type: factual
+  question: Which password hashing library and algorithm do the security docs recommend?
+  answer: pwdlib with Argon2.
+  docs: [tutorial/security/oauth2-jwt.md]
+  evidence:
+    - pwdlib is a great Python package to handle password hashes.
+    - The recommended algorithm is "Argon2".
+
+- id: q037
+  type: howto
+  question: How do I change the response class used by every endpoint in the app?
+  answer: Pass default_response_class when creating the FastAPI app.
+  docs: [advanced/custom-response.md]
+  evidence:
+    - The parameter that defines this is `default_response_class`.
+
+- id: q038
+  type: factual
+  question: Which status code should a "created" endpoint return, and where do I set it?
+  answer: 201 Created, set with status_code=201 in the path operation decorator (not the function).
+  docs: [tutorial/response-status-code.md]
+  evidence:
+    - Another example would be `201`, "Created". It is commonly used after creating a new record in the database.
+    - Notice that `status_code` is a parameter of the "decorator" method (`get`, `post`, etc). Not of your *path operation function*
+
+- id: q039
+  type: conceptual
+  question: Can a 204 response include a JSON body?
+  answer: No. 204 No Content means there is no content and the response must not have a body.
+  docs: [tutorial/response-status-code.md]
+  evidence:
+    - A special case is `204`, "No Content".  This response is used when there is no content to return to the client, and so the response must not have a body.
+
+- id: q040
+  type: factual
+  question: What command should I use to run the app in production instead of fastapi dev?
+  answer: fastapi run.
+  docs: [fastapi-cli.md]
+  evidence:
+    - For production you would use `fastapi run` instead of `fastapi dev`.
+
+- id: q041
+  type: howto
+  question: How do I detect that a websocket client disconnected?
+  answer: await websocket.receive_text() raises WebSocketDisconnect when the connection closes; catch it.
+  docs: [advanced/websockets.md]
+  evidence:
+    - When a WebSocket connection is closed, the `await websocket.receive_text()` will raise a `WebSocketDisconnect` exception, which you can then catch and handle like in this example.
+
+- id: q042
+  type: conceptual
+  question: Should I still use the tiangolo/uvicorn-gunicorn-fastapi Docker image?
+  answer: No, it's deprecated; build your own image from the official Python image instead.
+  docs: [deployment/docker.md]
+  evidence:
+    - 'There used to be an official FastAPI Docker image: tiangolo/uvicorn-gunicorn-fastapi. But it is now deprecated.'
+
+- id: q043
+  type: howto
+  question: My container runs behind Traefik doing TLS termination. What flag should the CMD include?
+  answer: --proxy-headers, so the server trusts the proxy's headers about HTTPS. Also use the exec form of CMD.
+  docs: [deployment/docker.md]
+  evidence:
+    - If you are running your container behind a TLS Termination Proxy (load balancer) like Nginx or Traefik, add the option `--proxy-headers`
+
+- id: q044
+  type: factual
+  question: What library does the SQL databases tutorial use, and what is it built on?
+  answer: SQLModel, which is built on top of SQLAlchemy and Pydantic.
+  docs: [tutorial/sql-databases.md]
+  evidence:
+    - '**SQLModel** is built on top of SQLAlchemy and Pydantic.'
+
+- id: q045
+  type: conceptual
+  question: Does hiding the docs in production make my API more secure?
+  answer: No. The path operations are still available, and any security flaw in the code still exists.
+  docs: [how-to/conditional-openapi.md]
+  evidence:
+    - That doesn't add any extra security to your API, the *path operations* will still be available where they are.
+
+- id: q046
+  type: howto
+  question: How do I limit the maximum size of request bodies, with a bigger limit for an upload router?
+  answer: Set max_body_size (in bytes) on the FastAPI app, and set a different one on the APIRouter or a single path operation.
+  docs: [advanced/request-body-limits.md]
+  evidence:
+    - You can set `max_body_size` in bytes when you create your `FastAPI` app. Then you can set a different limit for an `APIRouter` or for a single *path operation*.
+
+- id: q047
+  type: howto
+  question: How do I stream server-sent events to a browser?
+  answer: Use yield in the path operation and set response_class=EventSourceResponse (from fastapi.sse).
+  docs: [tutorial/server-sent-events.md]
+  evidence:
+    - To stream SSE with FastAPI, use `yield` in your *path operation function* and set `response_class=EventSourceResponse`.
+
+- id: q048
+  type: factual
+  question: What content type is used when streaming JSON Lines?
+  answer: application/jsonl.
+  docs: [tutorial/stream-json-lines.md]
+  evidence:
+    - A response would have a content type of `application/jsonl` (instead of `application/json`)
+
+- id: q049
+  type: howto
+  question: Some clients send JSON without a Content-Type header and get errors. How can I accept those requests?
+  answer: Disable strict checking with strict_content_type=False.
+  docs: [advanced/strict-content-type.md]
+  evidence:
+    - If you need to support clients that don't send a `Content-Type` header, you can disable strict checking by setting `strict_content_type=False`
+
+- id: q050
+  type: howto
+  question: My dependency is used by several sub-dependencies but I need it to run fresh every time within one request. What do I do?
+  answer: Use Depends(dep, use_cache=False); by default the value is cached per request.
+  docs: [tutorial/dependencies/sub-dependencies.md]
+  evidence:
+    - you can set the parameter `use_cache=False` when using `Depends`
+
+- id: q051
+  type: conceptual
+  question: Why does my /users/me route return the wrong thing when I also have /users/{user_id}?
+  answer: Path operations are evaluated in order, so /users/me must be declared before /users/{user_id}; otherwise "me" is taken as user_id.
+  docs: [tutorial/path-params.md]
+  evidence:
+    - Because *path operations* are evaluated in order, you need to make sure that the path for `/users/me` is declared before the one for `/users/{user_id}`
+
+- id: q052
+  type: howto
+  question: How can I have two independent FastAPI apps, each with its own docs, under one server?
+  answer: Mount the sub-application on the main app at a path (e.g. app.mount("/subapi", subapi)); each keeps its own OpenAPI and docs.
+  docs: [advanced/sub-applications.md]
+  evidence:
+    - If you need to have two independent FastAPI applications, with their own independent OpenAPI and their own docs UIs, you can have a main app and "mount" one (or more) sub-application(s).
+
+- id: q053
+  type: howto
+  question: How do I write a parameterized dependency, for example one where I pass a keyword to check for?
+  answer: Make a class with a __call__ method, configure it in __init__, and pass an instance to Depends.
+  docs: [advanced/advanced-dependencies.md]
+  evidence:
+    - To do that, we declare a method `__call__`
+    - In this case, this `__call__` is what **FastAPI** will use to check for additional parameters and sub-dependencies
+
+- id: q054
+  type: multi-hop
+  question: I'm deploying in Docker behind an Nginx load balancer on a single VM and want to use all CPU cores. Which two CLI flags do I need?
+  answer: --proxy-headers (to trust the TLS-terminating proxy) and --workers N (to run multiple worker processes).
+  docs: [deployment/docker.md, deployment/server-workers.md]
+  evidence:
+    - If you are running your container behind a TLS Termination Proxy (load balancer) like Nginx or Traefik, add the option `--proxy-headers`
+    - You can start multiple workers with the `--workers` command line option
+
+- id: q055
+  type: multi-hop
+  question: For a login endpoint, what package must I install to read the credentials, and how should the password be stored?
+  answer: Install python-multipart (credentials are form fields), and store a hash using pwdlib with Argon2, never the plain password.
+  docs: [tutorial/request-forms.md, tutorial/security/oauth2-jwt.md]
+  evidence:
+    - To use forms, first install `python-multipart`.
+    - The recommended algorithm is "Argon2".
+
+# ---------------------------------------------------------------- out of scope
+- id: u001
+  type: unanswerable
+  question: How do I configure Kafka consumer groups in FastAPI?
+  docs: []
+  evidence: []
+
+- id: u002
+  type: unanswerable
+  question: How do I schedule periodic jobs with Celery beat in a FastAPI project?
+  docs: []
+  evidence: []
+
+- id: u003
+  type: unanswerable
+  question: How do I add per-IP rate limiting with slowapi?
+  docs: []
+  evidence: []
+
+- id: u004
+  type: unanswerable
+  question: Which FastAPI version added HTTP/3 support?
+  docs: []
+  evidence: []
+
+- id: u005
+  type: unanswerable
+  question: How do I expose Prometheus metrics from my FastAPI app?
+  docs: []
+  evidence: []
+
+- id: u006
+  type: unanswerable
+  question: How do I connect FastAPI to an Elasticsearch cluster?
+  docs: []
+  evidence: []
+
+- id: u007
+  type: unanswerable
+  question: Does FastAPI ship an automatic admin panel like Django admin?
+  docs: []
+  evidence: []
+
+- id: u008
+  type: unanswerable
+  question: How do I serve gRPC endpoints alongside REST in FastAPI?
+  docs: []
+  evidence: []
+
+- id: u009
+  type: unanswerable
+  question: What's the recommended Redis Cluster configuration for FastAPI session storage?
+  docs: []
+  evidence: []
+
+- id: u010
+  type: unanswerable
+  question: How do I serve a vLLM model behind a FastAPI endpoint with GPU batching?
+  docs: []
+  evidence: []

@@ -1,0 +1,12 @@
+# One-click deploy on Render: New > Blueprint > point at this repo.
+services:
+  - type: web
+    name: ragscope
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set it in the Render dashboard
+      - key: RAGSCOPE_DAILY_ANSWER_CAP
+        value: "300"
