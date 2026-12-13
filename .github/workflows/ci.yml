@@ -30,3 +30,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:7860/api/health && break; sleep 2; done
           curl -sf -X POST localhost:7860/api/search -H 'content-type: application/json' \
                -d '{"question":"How do I enable CORS?"}' | python -c "import sys,json; d=json.load(sys.stdin); assert d['hits'], d"
+          curl -sf -o /dev/null -D - localhost:7860/ | grep -i "x-frame-options: deny"
+          curl -sf -o /dev/null -D - localhost:7860/ | grep -i "content-security-policy"
+          curl -sf localhost:7860/api/live
+          curl -sf localhost:7860/metrics | grep ragscope_http_requests_total

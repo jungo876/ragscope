@@ -4,9 +4,13 @@ services:
     name: ragscope
     runtime: docker
     plan: free
-    healthCheckPath: /api/health
+    healthCheckPath: /api/health   # readiness: indexes loaded
     envVars:
       - key: ANTHROPIC_API_KEY
         sync: false          # set it in the Render dashboard
       - key: RAGSCOPE_DAILY_ANSWER_CAP
         value: "300"
+      - key: RAGSCOPE_TRUSTED_PROXY_HOPS   # Render's load balancer appends the client IP
+        value: "1"
+      - key: RAGSCOPE_METRICS_TOKEN
+        generateValue: true                # /metrics needs "Authorization: Bearer <token>"

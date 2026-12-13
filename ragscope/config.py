@@ -33,6 +33,13 @@ class Settings:
     # public-demo protection
     rate_limit_per_minute: int = field(default_factory=lambda: int(_env("RAGSCOPE_RATE_LIMIT_PER_MINUTE", "6")))
     daily_answer_cap: int = field(default_factory=lambda: int(_env("RAGSCOPE_DAILY_ANSWER_CAP", "300")))
+    # every retrieving request (search or ask), per client: protects the CPU
+    compute_rate_per_minute: int = field(default_factory=lambda: int(_env("RAGSCOPE_COMPUTE_RATE_PER_MINUTE", "30")))
+    compute_burst: int = field(default_factory=lambda: int(_env("RAGSCOPE_COMPUTE_BURST", "10")))
+    max_concurrent_retrievals: int = field(default_factory=lambda: int(_env("RAGSCOPE_MAX_CONCURRENT_RETRIEVALS", "4")))
+    # number of reverse proxies in front of the app (0 = ignore X-Forwarded-For); see ops.py
+    trusted_proxy_hops: int = field(default_factory=lambda: int(_env("RAGSCOPE_TRUSTED_PROXY_HOPS", "0")))
+    metrics_token: str = field(default_factory=lambda: _env("RAGSCOPE_METRICS_TOKEN", ""))
 
     @property
     def corpus_path(self) -> Path:

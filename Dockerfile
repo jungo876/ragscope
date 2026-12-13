@@ -32,7 +32,9 @@ RUN useradd --create-home --uid 1000 app && chown -R app:app /app
 USER app
 
 EXPOSE 7860
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request,os; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/api/health')"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request,os; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/api/live')"
 
-# exec form + sh -c so $PORT (set by Render/Railway/HF) is honoured
-CMD ["sh", "-c", "exec uvicorn ragscope.api:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+# exec form + sh -c so $PORT (set by Render/Railway/HF) is honoured.
+# No --proxy-headers: trusting X-Forwarded-For from anyone would let clients spoof their IP.
+# The app reads it itself, from the right, when RAGSCOPE_TRUSTED_PROXY_HOPS is set (see ops.py).
+CMD ["sh", "-c", "exec uvicorn ragscope.api:app --host 0.0.0.0 --port ${PORT} --no-server-header"]

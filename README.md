@@ -166,7 +166,24 @@ docker build -t ragscope .
 docker run -p 7860:7860 -e ANTHROPIC_API_KEY=sk-ant-... ragscope
 ```
 
-A public demo spends your API credits, so it has two guards: a per-IP limit (`RAGSCOPE_RATE_LIMIT_PER_MINUTE`, default 6) and a global daily cap on generated answers (`RAGSCOPE_DAILY_ANSWER_CAP`, default 300). Past either one, the app still serves retrieval results. To lower cost per answer, set `RAGSCOPE_GENERATION_MODEL` to a smaller model. Without an API key the app runs in retrieval-only mode.
+### Production hardening
+
+A public demo spends two things: **CPU** (a reranked search runs a cross-encoder for 1-3 s) and **money** (each answer is an LLM call). [ragscope/ops.py](ragscope/ops.py) guards both:
+
+| Guard | Protects | Default | Over the limit |
+|---|---|---|---|
+| Compute token bucket per client, on `/api/search` and `/api/ask`, checked **before** any work | CPU | 30/min, burst 10 | `429` + `Retry-After` |
+| Concurrent retrievals | thread pool / CPU | 4 | fast `503` + `Retry-After`, no pile-up |
+| Answer limit per client | API credits | 6/min | `429`, retrieval results still returned |
+| Global daily answer cap (UTC) | API credits | 300/day | `429`, retrieval results still returned |
+
+**Client identity can't be spoofed.** `X-Forwarded-For` is ignored unless `RAGSCOPE_TRUSTED_PROXY_HOPS` is set, and then it is read **from the right**: each proxy appends the address it saw, so with N trusted proxies the client is the N-th entry from the end, and anything to its left is client-controlled. (An earlier version trusted the leftmost entry, so rotating the header gave a fresh rate-limit bucket on every request; a test now covers this.) uvicorn runs without `--proxy-headers` for the same reason.
+
+**Observability:** every response carries an `X-Request-ID` (a safe incoming one is reused, anything else is replaced, which blocks header/log injection), each request writes one JSON access-log line, and `/metrics` exposes Prometheus counters and histograms (requests and latency per **route template**, answer outcomes, refusals by reason, retrievals in flight, LLM spend in USD), optionally behind `RAGSCOPE_METRICS_TOKEN`. `/api/live` is liveness (Docker `HEALTHCHECK`), `/api/health` is readiness (indexes loaded; Render's deploy gate).
+
+**Security headers:** strict CSP on the app (scripts only from the app itself, `frame-ancestors 'none'`), a separate policy for `/docs`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; the image runs as a non-root user and sends no `Server` header. CI builds the image and checks the headers, `/api/live` and `/metrics` against the running container.
+
+To lower cost per answer, set `RAGSCOPE_GENERATION_MODEL` to a smaller model. Without an API key the app runs in retrieval-only mode.
 
 ## API
 
@@ -177,6 +194,8 @@ A public demo spends your API credits, so it has two guards: a per-IP limit (`RA
 | `GET /api/eval/retrieval` | Latest retrieval matrix |
 | `GET /api/eval/e2e` | Latest answer-quality summary |
 | `GET /api/health` | Loaded indexes, whether generation is enabled |
+| `GET /api/live` | Liveness |
+| `GET /metrics` | Prometheus metrics (bearer token if `RAGSCOPE_METRICS_TOKEN` is set) |
 | `GET /docs` | Interactive OpenAPI docs |
 
 ## Project layout
@@ -189,7 +208,8 @@ ragscope/
   store.py         build / save / load an index per chunking strategy
   generation.py    prompt + structured CitedAnswer schema
   pipeline.py      retrieve -> generate, with timings and cost
-  api.py           FastAPI service, rate limiting, serves the UI
+  api.py           FastAPI service, serves the UI
+  ops.py           rate limits, concurrency cap, request IDs, metrics, security headers
   static/          web UI (vanilla JS, no build step)
   eval/
     dataset.py     golden set + evidence matching
