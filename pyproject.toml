@@ -16,7 +16,7 @@ dependencies = [
   "fastembed>=0.7",
   "rank-bm25>=0.2.2",
   "numpy>=1.26",
-  "pydantic>=2.7",
+  "pydantic>=2.14.4",
   "pyyaml>=6",
   "prometheus-client>=0.20",
 ]
