@@ -1,7 +1,7 @@
 # Production image: API + web UI, with the embedding/reranker models and the
 # prebuilt indexes baked in, so the container starts in seconds and never
 # downloads anything at runtime.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
