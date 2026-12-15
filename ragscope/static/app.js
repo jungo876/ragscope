@@ -141,6 +141,7 @@ function renderCards(e2e) {
   // answer-quality cards only once `ragscope eval-e2e` has produced results.
   $("#e2e-cards").hidden = !s;
   if (!s) return;
+  $("#judge-note").textContent = "Written answers are scored by an LLM judge for correctness and for faithfulness to the retrieved text.";
   $("#e2e-cards").innerHTML = [
     card("Correctness", pct(s.correctness), "judge vs reference answer"),
     card("Faithfulness", pct(s.faithfulness), "claims supported by sources"),
