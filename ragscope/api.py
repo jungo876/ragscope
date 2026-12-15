@@ -201,7 +201,7 @@ def ask(req: AskRequest, request: Request):
     with _compute_slot(request):
         if not llm_available():
             resp = pipe.ask(req.question, generate=False)
-            resp.error = "Answer generation is disabled on this deployment (no API key). Showing retrieved sources."
+            resp.error = "Retrieval-only demo: the sources below were searched and reranked live. Written answers are turned off here."
             g.metrics.answers.labels("retrieval_only").inc()
             return resp.to_dict()
         # Over the answer limits, still return the (already paid for) retrieval results.

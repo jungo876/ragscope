@@ -61,7 +61,7 @@ def test_search(client):
 def test_no_api_key_falls_back_to_retrieval(client, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     d = client.post("/api/ask", json={"question": "cors origins"}).json()
-    assert d["answer"] is None and d["sources"] and "disabled" in d["error"]
+    assert d["answer"] is None and d["sources"] and "Retrieval-only" in d["error"]
 
 
 # --- guards, headers, metrics -------------------------------------------------------------
@@ -122,3 +122,25 @@ def test_metrics(client):
     assert 'ragscope_answers_total{outcome="answered"} 1.0' in m
     assert "ragscope_llm_cost_usd_total 0.005" in m
     assert 'route="/static"' in m and "app.js" not in m, "route templates keep label cardinality bounded"
+
+
+def test_embedder_starts_on_a_read_only_filesystem(tmp_path, monkeypatch):
+    """Serving must not write to disk: the cache folder is only created on the first cached write."""
+    import fastembed
+
+    from ragscope.embeddings import Embedder
+
+    monkeypatch.setattr(fastembed, "TextEmbedding", lambda name, **kw: object())
+    cache = tmp_path / "cache"
+    Embedder("fake/model", cache_dir=cache)
+    assert not cache.exists()
+
+
+def test_vendored_model_folder_is_used_when_present(tmp_path, monkeypatch):
+    from ragscope import embeddings
+
+    (tmp_path / "bge-small-en-v1.5").mkdir()
+    monkeypatch.setattr(embeddings.settings, "models_dir", str(tmp_path))
+    assert embeddings._local_model("BAAI/bge-small-en-v1.5") == {
+        "specific_model_path": str(tmp_path / "bge-small-en-v1.5")}
+    assert embeddings._local_model("other/missing") == {}

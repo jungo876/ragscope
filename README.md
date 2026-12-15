@@ -6,7 +6,7 @@
 
 Question answering over the **FastAPI documentation**, with cited answers. More importantly, every design choice in the pipeline is measured: chunking strategy, retriever, reranking, answer faithfulness and hallucination on out-of-scope questions.
 
-**[Results](#results)** · **[How it's evaluated](#evaluation-methodology)** · **[Architecture](#architecture)** · **[Deploy](#deploy)**
+**[Live demo](https://ragscope-tau.vercel.app)** (retrieval only) · **[Results](#results)** · **[How it's evaluated](#evaluation-methodology)** · **[Architecture](#architecture)** · **[Deploy](#deploy)**
 
 **Headline:** across 16 chunking × retriever configurations on a 55-question golden set, small-to-big ("parent") chunking with hybrid search and a cross-encoder reranker gives the best ranking (**recall@5 0.88, MRR 0.77**) in **under 1 s on a CPU**.
 
@@ -159,6 +159,13 @@ app_port: 7860
 Then add `ANTHROPIC_API_KEY` under *Settings → Variables and secrets*.
 
 **Render:** *New → Blueprint* → select the repo (uses [render.yaml](render.yaml)), then set `ANTHROPIC_API_KEY`.
+
+**Vercel (what the [live demo](https://ragscope-tau.vercel.app) runs on):** [deploy/vercel/build.py](deploy/vercel/build.py) assembles a self-contained bundle (code, prebuilt indexes, ONNX models), so a cold start downloads nothing:
+```bash
+python deploy/vercel/build.py ../ragscope-bundle
+cd ../ragscope-bundle && vercel deploy --prod
+```
+The demo has no LLM key, so it runs retrieval only. Reranked searches take 2-3 s on its shared CPU, slower than the laptop numbers above. Rate-limit state is per process, so with several serverless instances the limits are approximate; exact limits would need a shared store such as Redis.
 
 **Anywhere with Docker:**
 ```bash

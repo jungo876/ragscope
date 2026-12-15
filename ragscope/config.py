@@ -24,6 +24,9 @@ class Settings:
     embedding_model: str = field(default_factory=lambda: _env("RAGSCOPE_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
     reranker_model: str = field(default_factory=lambda: _env("RAGSCOPE_RERANKER_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2"))
 
+    # folder with vendored ONNX models, one subfolder per model ("" = download via fastembed)
+    models_dir: str = field(default_factory=lambda: _env("RAGSCOPE_MODELS_DIR", ""))
+
     # generation
     generation_model: str = field(default_factory=lambda: _env("RAGSCOPE_GENERATION_MODEL", "claude-opus-5-5"))
     generation_effort: str = field(default_factory=lambda: _env("RAGSCOPE_GENERATION_EFFORT", "low"))

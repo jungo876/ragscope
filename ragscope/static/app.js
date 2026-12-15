@@ -86,7 +86,7 @@ function showAnswer(d) {
   if (d.answer) {
     body.innerHTML = renderMarkdown(d.answer);
   } else {
-    body.innerHTML = '<p class="sub">No generated answer. See the retrieved sources below.</p>';
+    body.innerHTML = '<p class="sub">No written answer in this mode. The ranked sources are below.</p>';
   }
   const t = d.timings_ms || {};
   const badges = [];
@@ -237,5 +237,5 @@ function renderTable() {
 /* ---------------------------------------------------------------- footer */
 fetch("/api/health").then((r) => r.json()).then((h) => {
   if (h.defaults) $("#footer-config").textContent = ` · Model: ${h.defaults.model} · default ${h.defaults.chunking} chunking, ${RETRIEVER_LABEL[h.defaults.retriever]}`;
-  if (!h.llm_enabled) showBanner("Answer generation is off on this deployment (no API key). Retrieval still works.");
+  if (!h.llm_enabled) showBanner("Retrieval-only demo: ask a question to search and rerank the FastAPI docs live. Written answers are turned off here.");
 }).catch(() => {});

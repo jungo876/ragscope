@@ -15,14 +15,21 @@ import numpy as np
 from .config import settings
 
 
+def _local_model(model_name: str) -> dict:
+    """Use a vendored copy from RAGSCOPE_MODELS_DIR if there is one (no download at startup)."""
+    if not settings.models_dir:
+        return {}
+    path = Path(settings.models_dir) / model_name.split("/")[-1]
+    return {"specific_model_path": str(path)} if path.is_dir() else {}
+
+
 class Embedder:
     def __init__(self, model_name: str | None = None, cache_dir: Path | None = None):
         from fastembed import TextEmbedding
 
         self.model_name = model_name or settings.embedding_model
-        self.model = TextEmbedding(self.model_name)
+        self.model = TextEmbedding(self.model_name, **_local_model(self.model_name))
         self.cache_dir = Path(cache_dir or settings.data_dir / "cache" / "embeddings")
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def _key(self, texts: list[str]) -> str:
         h = hashlib.sha1(self.model_name.encode())
@@ -38,6 +45,8 @@ class Embedder:
             else np.zeros((0, 384), dtype=np.float32)
         vecs = normalize(vecs)
         if use_cache:
+            # created on first write, so serving works on a read-only filesystem
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
             np.save(path, vecs)
         return vecs
 
@@ -51,7 +60,7 @@ class Reranker:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
         self.model_name = model_name or settings.reranker_model
-        self.model = TextCrossEncoder(self.model_name)
+        self.model = TextCrossEncoder(self.model_name, **_local_model(self.model_name))
 
     def score(self, query: str, texts: list[str]) -> np.ndarray:
         return np.array(list(self.model.rerank(query, texts, batch_size=16)), dtype=np.float32)
