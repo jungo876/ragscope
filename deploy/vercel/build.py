@@ -1,9 +1,10 @@
-"""Assemble a self-contained Vercel bundle: code, prebuilt indexes, results and ONNX models.
+"""Assemble a self-contained Vercel bundle: code, the default index, results and ONNX models.
 
     python deploy/vercel/build.py <out_dir>
     cd <out_dir> && vercel deploy --prod
 
-The models are vendored so a cold start never downloads anything.
+The models are vendored so a cold start never downloads anything. Only the default chunking's index
+is included: with all four, the function sits at Vercel's size limit and some builds are rejected.
 """
 
 import shutil
@@ -34,7 +35,7 @@ def main(out: Path) -> None:
     for f in ("app.py", "requirements.txt", "vercel.json"):
         shutil.copy2(HERE / f, out / f)
     shutil.copytree(ROOT / "ragscope", out / "ragscope", ignore=SKIP)
-    shutil.copytree(ROOT / "data" / "index", out / "data" / "index")
+    shutil.copytree(ROOT / "data" / "index" / settings.chunking, out / "data" / "index" / settings.chunking)
     shutil.copytree(ROOT / "results", out / "results")
     vendor(TextEmbedding, settings.embedding_model, out)
     vendor(TextCrossEncoder, settings.reranker_model, out)

@@ -107,7 +107,7 @@ def run_matrix(strategies=STRATEGIES, retrievers=RETRIEVERS, golden: Path | None
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "created": datetime.now().isoformat(timespec="seconds"),
-        "golden_set": str(golden or settings.golden_path), "top_k": top_k,
+        "golden_set": Path(golden or settings.golden_path).name, "top_k": top_k,
         "n_questions": sum(i.answerable for i in items),
         "embedding_model": settings.embedding_model, "reranker_model": settings.reranker_model,
         "configs": [{"chunking": r.chunking, "retriever": r.retriever, "n_chunks": r.n_chunks,

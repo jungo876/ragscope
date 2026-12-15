@@ -160,7 +160,7 @@ Then add `ANTHROPIC_API_KEY` under *Settings → Variables and secrets*.
 
 **Render:** *New → Blueprint* → select the repo (uses [render.yaml](render.yaml)), then set `ANTHROPIC_API_KEY`.
 
-**Vercel (what the [live demo](https://ragscope-tau.vercel.app) runs on):** [deploy/vercel/build.py](deploy/vercel/build.py) assembles a self-contained bundle (code, prebuilt indexes, ONNX models), so a cold start downloads nothing:
+**Vercel (what the [live demo](https://ragscope-tau.vercel.app) runs on):** [deploy/vercel/build.py](deploy/vercel/build.py) assembles a self-contained bundle (code, the default index, ONNX models), so a cold start downloads nothing:
 ```bash
 python deploy/vercel/build.py ../ragscope-bundle
 cd ../ragscope-bundle && vercel deploy --prod

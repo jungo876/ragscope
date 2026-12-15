@@ -1,6 +1,6 @@
 {
   "created": "2026-11-27T04:13:20",
-  "golden_set": "C:\\Users\\arghy\\OneDrive\\Desktop\\projects\\rag-eval\\data\\eval\\golden.yaml",
+  "golden_set": "golden.yaml",
   "top_k": 5,
   "n_questions": 55,
   "embedding_model": "BAAI/bge-small-en-v1.5",
